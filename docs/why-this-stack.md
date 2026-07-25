@@ -4,6 +4,8 @@ Notes from getting Silksong to load mods on an M1 Pro. Every claim here came out
 
 Environment: Hollow Knight: Silksong (Steam, macOS), Unity **6000.0.50f1**, Mono, universal binary (`x86_64` + `arm64`), on macOS 27 / Apple Silicon.
 
+Investigated on an M1 Pro, but nothing below is specific to that chip. Every Apple Silicon generation (M1 through M5, in all Pro/Max/Ultra variants) executes the same `arm64` slice, so the findings apply unchanged across them. The one genuinely architecture-dependent piece is `libdoorstop.dylib`, and the universal build covers `x86_64` too — which is why this also holds on Intel Macs, where BepInEx 5 fails for the same non-architectural reason described below.
+
 ## The working combination
 
 | Component | Choice | Why |

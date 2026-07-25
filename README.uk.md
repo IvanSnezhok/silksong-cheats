@@ -1,6 +1,6 @@
 # Silksong Cheats
 
-Ігрове чит-меню для **Hollow Knight: Silksong**, яке працює **нативно на Apple Silicon** — без Rosetta, Wine чи CrossOver.
+Ігрове чит-меню для **Hollow Knight: Silksong**, яке працює **нативно на Apple Silicon (M1–M5)** — без Rosetta, Wine чи CrossOver.
 
 [In English](README.md)
 
@@ -18,7 +18,8 @@
 
 ## Вимоги
 
-- macOS на Apple Silicon (зібрано й перевірено на M1 Pro, macOS 27)
+- Будь-який Mac на Apple Silicon — **M1, M2, M3, M4 або M5**, включно з варіантами Pro/Max/Ultra (MacBook Air, MacBook Pro, iMac, Mac mini, Mac Studio, Mac Pro). Нічого тут не прив'язано до конкретного чипа: усі покоління виконують той самий arm64-слайс, тож стек поводиться однаково. Розроблено й перевірено на M1 Pro, macOS 27.
+- Intel-Mac теж має працювати, і цей проєкт там так само потрібен: universal-Doorstop містить x86_64-слайс, а BepInEx 5 падає там з тієї ж причини в MonoMod, яка не залежить від архітектури. Не перевірялось — відгуки вітаються.
 - Hollow Knight: Silksong зі Steam, збірка Unity Mono
 - `curl` і `unzip` (є в macOS з коробки)
 - .NET SDK — лише для збірки плагіна; `build.sh` сам поставить локальну копію, якщо SDK немає

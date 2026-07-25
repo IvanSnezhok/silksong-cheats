@@ -1,6 +1,6 @@
 # Silksong Cheats
 
-An in-game cheat menu for **Hollow Knight: Silksong** that runs **natively on Apple Silicon** — no Rosetta, no Wine, no CrossOver.
+An in-game cheat menu for **Hollow Knight: Silksong** that runs **natively on Apple Silicon (M1–M5)** — no Rosetta, no Wine, no CrossOver.
 
 [Українською](README.uk.md)
 
@@ -18,7 +18,8 @@ If you are on Windows or Linux, you do not need any of this — use the standard
 
 ## Requirements
 
-- macOS on Apple Silicon (built and tested on an M1 Pro, macOS 27)
+- Any Apple Silicon Mac — **M1, M2, M3, M4 or M5**, including the Pro/Max/Ultra variants (MacBook Air, MacBook Pro, iMac, Mac mini, Mac Studio, Mac Pro). Nothing here is chip-specific: every generation runs the same arm64 slice, so the stack behaves identically across them. Developed and verified on an M1 Pro, macOS 27.
+- Intel Macs should work as well and still need this project: the universal Doorstop contains an x86_64 slice, and BepInEx 5 fails there for the same MonoMod reason, which is not architecture-specific. Untested, though — reports welcome.
 - Hollow Knight: Silksong from Steam, Unity Mono build
 - `curl` and `unzip` (preinstalled on macOS)
 - .NET SDK — only to build the plugin; `build.sh` installs a local copy if you have none
