@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+
+# Never commit game or loader assemblies — they are not ours to redistribute
+*.dll
+*.dylib
+*.so
+
+# Local tooling
+.dotnet-local/
+
+# macOS
+.DS_Store
