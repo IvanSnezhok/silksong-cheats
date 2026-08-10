@@ -74,6 +74,12 @@ Any [`UnityEngine.KeyCode`](https://docs.unity3d.com/ScriptReference/KeyCode.htm
 | Infinite shell shards | Parks shell shards at the game's cap |
 | Insta-kill enemies | Any nail hit kills instantly |
 | Nail deals no damage | The opposite, for pacifist runs |
+| Reveal full map | Shows every room; rooms not present in `scenesVisited` are tinted blue |
+| Marker teleport | Place a native map marker to select a room, then teleport through a safe transition gate |
+| Available quests | Lists quests that can currently be accepted and active quests |
+| Highlight quest point | Shows a temporary highlight over an active quest's current map target |
+
+The window has **Cheats**, **Map**, and **Quests** tabs. For marker teleport, arm it in the Map tab, close the cheat window, open the world map's marker-placement mode, and place a marker on the destination room. The marker is consumed immediately and does not occupy a save slot. Ready-to-turn-in quest locations are highlighted automatically with a large pulsing green marker. Other active quest targets can be highlighted from the Quests tab. Quest highlights are temporary overlays and do not modify marker slots or the save. The reveal toggle only changes the live map UI; it does not add rooms to `scenesVisited` or `scenesMapped`.
 
 Plus one-off buttons: refill silk, refill health, `+10000` rosaries, `+10000` shell shards, and **Close menu** (so the window can always be dismissed with the mouse).
 

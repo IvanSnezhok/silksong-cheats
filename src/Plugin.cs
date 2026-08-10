@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SilksongCheats
 {
-    [BepInPlugin(Guid, "Silksong Cheats", "1.1.0")]
+    [BepInPlugin(Guid, "Silksong Cheats", "1.2.1")]
     public class SilksongCheatsPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.silksong.cheats";
@@ -22,7 +22,11 @@ namespace SilksongCheats
         private ConfigEntry<bool> _openOnStart;
 
         private bool _menuOpen;
-        private Rect _window = new Rect(40f, 40f, 300f, 0f);
+        private Rect _window = new Rect(40f, 40f, 420f, 0f);
+
+        private MapCheats _mapCheats;
+        private QuestFeatures _questFeatures;
+        private int _tab;
 
         private bool _godMode;
         private bool _infiniteSilk;
@@ -45,8 +49,15 @@ namespace SilksongCheats
                 "Show the cheat menu as soon as the game starts.");
 
             _menuOpen = _openOnStart.Value;
+            _mapCheats = new MapCheats(this);
+            _questFeatures = new QuestFeatures();
 
             Logger.LogInfo($"Silksong Cheats loaded. Press {_toggleKey.Value} or ' to toggle the menu.");
+        }
+
+        private void OnDestroy()
+        {
+            _mapCheats?.SetRevealFullMap(false);
         }
 
         private void Update()
@@ -55,6 +66,7 @@ namespace SilksongCheats
             // the toggles authoritative even when the game resets its own state.
             ApplyCheatManagerState();
             ApplyPlayerDataCheats();
+            _mapCheats?.Update();
         }
 
         private void ApplyCheatManagerState()
@@ -81,14 +93,14 @@ namespace SilksongCheats
         /// PlayerData.instance spawns a fresh singleton when none exists, which would corrupt
         /// state outside an active save, so everything goes through HasInstance first.
         /// </summary>
-        private static PlayerData GetPlayerData()
+        internal static PlayerData GetPlayerDataSafe()
         {
             return PlayerData.HasInstance ? PlayerData.instance : null;
         }
 
         private void ApplyPlayerDataCheats()
         {
-            var pd = GetPlayerData();
+            var pd = GetPlayerDataSafe();
             if (pd == null)
             {
                 return;
@@ -146,6 +158,8 @@ namespace SilksongCheats
                 e.Use();
             }
 
+            _questFeatures?.DrawOverlay();
+
             if (!_menuOpen)
             {
                 return;
@@ -157,7 +171,33 @@ namespace SilksongCheats
         private void DrawWindow(int id)
         {
             GUILayout.Space(4f);
+            _tab = GUILayout.Toolbar(_tab, new[] { "Cheats", "Map", "Quests" });
+            GUILayout.Space(6f);
 
+            if (_tab == 0)
+            {
+                DrawCheatsTab();
+            }
+            else if (_tab == 1)
+            {
+                DrawMapTab();
+            }
+            else
+            {
+                _questFeatures.Draw();
+            }
+
+            GUILayout.Space(8f);
+            if (GUILayout.Button("Close menu"))
+            {
+                _menuOpen = false;
+            }
+            GUILayout.Label($"Toggle key: {_toggleKey.Value} or '");
+            GUI.DragWindow(new Rect(0f, 0f, 10000f, 20f));
+        }
+
+        private void DrawCheatsTab()
+        {
             _godMode = GUILayout.Toggle(_godMode, " Invincibility");
             _infiniteHealth = GUILayout.Toggle(_infiniteHealth, " Infinite health");
             _infiniteSilk = GUILayout.Toggle(_infiniteSilk, " Infinite silk");
@@ -166,81 +206,67 @@ namespace SilksongCheats
 
             GUILayout.Space(6f);
             GUILayout.Label("Nail damage");
-
             var insta = GUILayout.Toggle(_instaKill, " Insta-kill enemies");
             if (insta != _instaKill)
             {
                 _instaKill = insta;
-                if (insta)
-                {
-                    _noNailDamage = false;
-                }
+                if (insta) _noNailDamage = false;
             }
-
             var noDmg = GUILayout.Toggle(_noNailDamage, " Nail deals no damage");
             if (noDmg != _noNailDamage)
             {
                 _noNailDamage = noDmg;
-                if (noDmg)
-                {
-                    _instaKill = false;
-                }
+                if (noDmg) _instaKill = false;
             }
 
             GUILayout.Space(6f);
             GUILayout.Label("One-off");
-
             if (GUILayout.Button("Refill silk"))
             {
-                var pd = GetPlayerData();
+                var pd = GetPlayerDataSafe();
                 var hero = HeroController.UnsafeInstance;
                 if (pd != null && hero != null)
                 {
                     var missing = pd.CurrentSilkMax - pd.silk;
-                    if (missing > 0)
-                    {
-                        hero.AddSilk(missing, heroEffect: false);
-                    }
+                    if (missing > 0) hero.AddSilk(missing, heroEffect: false);
                 }
             }
-
             if (GUILayout.Button("Refill health"))
             {
-                var hero = HeroController.UnsafeInstance;
-                if (hero != null)
-                {
-                    hero.RefillHealthToMax();
-                }
+                HeroController.UnsafeInstance?.RefillHealthToMax();
             }
-
             if (GUILayout.Button("+10000 rosaries"))
             {
-                var pd = GetPlayerData();
-                if (pd != null)
-                {
-                    pd.AddGeo(10000);
-                }
+                GetPlayerDataSafe()?.AddGeo(10000);
             }
-
             if (GUILayout.Button("+10000 shell shards"))
             {
-                var pd = GetPlayerData();
-                if (pd != null)
-                {
-                    pd.AddShards(10000);
-                }
+                GetPlayerDataSafe()?.AddShards(10000);
             }
+        }
 
-            GUILayout.Space(8f);
+        private void DrawMapTab()
+        {
+            bool reveal = GUILayout.Toggle(_mapCheats.RevealFullMap,
+                " Reveal full map (unvisited rooms are blue)");
+            _mapCheats.SetRevealFullMap(reveal);
 
-            if (GUILayout.Button("Close menu"))
+            GUILayout.Space(6f);
+            GUILayout.Label("Marker teleport");
+            GUILayout.Label("Arm teleport, close this menu, open the world map's marker placement, " +
+                            "then place a marker on the destination room.");
+            if (GUILayout.Button(_mapCheats.TeleportOnNextMarkerPlacement
+                ? "Cancel marker teleport"
+                : "Teleport on next marker placement"))
             {
-                _menuOpen = false;
+                _mapCheats.SetMarkerTeleportArmed(!_mapCheats.TeleportOnNextMarkerPlacement);
             }
-
-            GUILayout.Label($"Toggle key: {_toggleKey.Value} or '");
-
-            GUI.DragWindow(new Rect(0f, 0f, 10000f, 20f));
+            if (!string.IsNullOrEmpty(_mapCheats.Status))
+            {
+                GUILayout.Label(_mapCheats.Status);
+            }
+            GUILayout.Label("The clicked room is loaded through one of its native transition gates " +
+                            "to avoid spawning Hornet inside walls or hazards.");
         }
     }
 }
