@@ -20,7 +20,7 @@ If you are on Windows or Linux, you do not need any of this — use the standard
 
 - Any Apple Silicon Mac — **M1, M2, M3, M4 or M5**, including the Pro/Max/Ultra variants (MacBook Air, MacBook Pro, iMac, Mac mini, Mac Studio, Mac Pro). Nothing here is chip-specific: every generation runs the same arm64 slice, so the stack behaves identically across them. Developed and verified on an M1 Pro, macOS 27.
 - Intel Macs should work as well and still need this project: the universal Doorstop contains an x86_64 slice, and BepInEx 5 fails there for the same MonoMod reason, which is not architecture-specific. Untested, though — reports welcome.
-- Hollow Knight: Silksong from Steam, Unity Mono build
+- Hollow Knight: Silksong from Steam or GOG, Unity Mono build
 - `curl` and `unzip` (preinstalled on macOS)
 - .NET SDK — only to build the plugin; `build.sh` installs a local copy if you have none
 
@@ -50,7 +50,7 @@ Launch with **`Play with cheats.command`** in the game folder — double-click i
 open "$HOME/Library/Application Support/Steam/steamapps/common/Hollow Knight Silksong/Play with cheats.command"
 ```
 
-> **Do not launch from Steam.** Steam does not pass `DYLD_INSERT_LIBRARIES`, so the mod loader is never injected and the game simply starts unmodded.
+> **Do not launch from Steam or GOG.** Launchers do not pass `DYLD_INSERT_LIBRARIES`, so the mod loader is never injected and the game simply starts unmodded.
 
 Open the menu in-game with **`\`** or **`'`**.
 
@@ -96,7 +96,7 @@ Achievements keep working while cheats are active. If you would rather not earn 
 
 Read `BepInEx/LogOutput.log` in the game folder first — it answers almost everything.
 
-**Game launches but nothing is modded.** You started it from Steam. Use `Play with cheats.command`.
+**Game launches but nothing is modded.** You started it from Steam or GOG launcher. Use `Play with cheats.command`.
 
 **No `LogOutput.log` at all.** Doorstop did not inject. Check the architecture:
 
